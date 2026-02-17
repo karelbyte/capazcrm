@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('user_types', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->timestamps();
+        });
+
+        Schema::create('user_user_type', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_type_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['user_id', 'user_type_id']);
+        });
+
+        Schema::create('mobile_repair_reports', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('vehicle_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('driver_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('receiving_mechanic_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('entry_at')->nullable();
+            $table->text('reported_issue')->nullable();
+            $table->enum('service_type', ['preventive', 'corrective'])->nullable();
+            $table->text('revision')->nullable();
+            $table->text('observations')->nullable();
+            $table->timestamp('exit_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('mobile_repair_reports');
+        Schema::dropIfExists('user_user_type');
+        Schema::dropIfExists('user_types');
+    }
+};
